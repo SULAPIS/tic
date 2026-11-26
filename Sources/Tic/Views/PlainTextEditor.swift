@@ -61,7 +61,7 @@ struct PlainTextEditor: NSViewRepresentable {
     }
 
     func updateNSView(_ view: EditorTextView, context: Context) {
-        if view.string != text { view.string = text }
+        view.synchronizeText(with: text)
         configure(view)
         if focusRequest != context.coordinator.focusRequest {
             context.coordinator.focusRequest = focusRequest
@@ -195,6 +195,14 @@ final class EditorTextView: NSTextView {
         default:
             super.keyDown(with: event)
         }
+    }
+
+    /// Applies a model update without replacing text that an input method is still composing.
+    /// SwiftUI can deliver a stale binding value while marked Pinyin text is visible, and writing
+    /// that value back here would discard part of the composition.
+    func synchronizeText(with text: String) {
+        guard !hasMarkedText(), string != text else { return }
+        string = text
     }
 
     override func paste(_ sender: Any?) {

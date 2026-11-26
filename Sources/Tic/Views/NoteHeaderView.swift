@@ -489,6 +489,7 @@ private struct TitleField: NSViewRepresentable {
         }
     }
 
+    @MainActor
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var parent: TitleField
         private var ended = false

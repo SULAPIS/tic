@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import Tic
 
@@ -45,5 +46,34 @@ struct PlainTextEditorIMETests {
         #expect(editor.hasMarkedText())
         editor.keyDown(with: returnKey())
         #expect(submits() == 0)
+    }
+
+    @Test("a stale text update preserves Pinyin through candidate selection")
+    func staleUpdatePreservesComposition() {
+        let (editor, submits) = makeEditor()
+        var draft = "已有"
+        let coordinator = PlainTextEditor.Coordinator(
+            text: Binding(get: { draft }, set: { draft = $0 }), focusRequest: 0
+        )
+        editor.delegate = coordinator
+        editor.string = draft
+        editor.setSelectedRange(NSRange(location: draft.utf16.count, length: 0))
+        editor.setMarkedText("pin", selectedRange: NSRange(location: 3, length: 0),
+                             replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(editor.hasMarkedText())
+
+        editor.synchronizeText(with: "已有")
+
+        #expect(editor.string == "已有pin")
+        #expect(editor.hasMarkedText())
+
+        editor.insertText("拼", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(!editor.hasMarkedText())
+        #expect(draft == "已有拼")
+        editor.keyDown(with: returnKey())
+        #expect(submits() == 1)
+
+        editor.synchronizeText(with: "")
+        #expect(editor.string.isEmpty)
     }
 }
