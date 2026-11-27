@@ -115,10 +115,12 @@ struct MCPToolsTests {
         h.opened.removeAll()
 
         let (updated, err) = await call(h.tools, "update_note",
-            ["note_id": .string(id), "title": "New", "color": "pink", "collapsed": true, "open": true])
+            ["note_id": .string(id), "title": "New", "color": "pink", "material": "transparent",
+             "collapsed": true, "open": true])
         #expect(!err)
         #expect(updated.objectValue?["title"]?.stringValue == "New")
         #expect(updated.objectValue?["color"]?.stringValue == "pink")
+        #expect(updated.objectValue?["material"]?.stringValue == "transparent")
         #expect(updated.objectValue?["collapsed"]?.boolValue == true)
         #expect(h.opened.map(\.uuidString) == [id])
     }

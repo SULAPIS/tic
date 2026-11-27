@@ -439,7 +439,7 @@ extension MCPTools {
 
     private func material(_ raw: String) throws -> NoteMaterial {
         guard let m = NoteMaterial(rawValue: raw.lowercased()) else {
-            throw ToolError("Unknown material '\(raw)'. Options: solid, glass")
+            throw ToolError("Unknown material '\(raw)'. Options: \(NoteMaterial.allCases.map(\.rawValue).joined(separator: ", "))")
         }
         return m
     }

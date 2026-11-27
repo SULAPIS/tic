@@ -222,6 +222,7 @@ final class NoteWindowManager: NSObject, NSWindowDelegate {
             setCollapsed(panel, collapsed: true, animate: false)
         }
         panel.delegate = self   // only now: the placement and roll-up above aren't user moves to persist
+        controller.isWindowKey = panel.isKeyWindow
         if makeKey, note.dockEdge != nil { peek(note.id) }   // opened from the menu: out of its tab, not just the tab
         return panel
     }
@@ -569,15 +570,16 @@ extension NoteWindowManager {
 
     // MARK: Peek
 
-    /// An open docked note goes back into its tab once you click somewhere else.
     func windowDidBecomeKey(_ notification: Notification) {
         guard let panel = notification.object as? NotePanel else { return }
+        controllers[panel.noteID]?.isWindowKey = true
         retractTasks.removeValue(forKey: panel.noteID)?.cancel()
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        guard let panel = notification.object as? NotePanel, peeks.contains(panel.noteID) else { return }
-        scheduleRetract(panel.noteID)
+        guard let panel = notification.object as? NotePanel else { return }
+        controllers[panel.noteID]?.isWindowKey = false
+        if peeks.contains(panel.noteID) { scheduleRetract(panel.noteID) }
     }
 
     /// The dock's hooks on a new note: its header drag, its tab (hover, click, menu) and its open note's controls.

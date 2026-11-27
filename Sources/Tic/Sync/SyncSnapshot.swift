@@ -17,7 +17,7 @@ import Foundation
 /// of misreading values it doesn't know. A field added as an optional register (`SyncNote.icon`,
 /// `isPrivate`) needs no bump: files without it still read, and an older Mac just ignores it.
 struct SyncSnapshot: Codable, Equatable, Sendable {
-    static let schemaVersion = 1
+    static let schemaVersion = 2
 
     var schema = SyncSnapshot.schemaVersion
     var device: String

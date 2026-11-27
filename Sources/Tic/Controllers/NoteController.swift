@@ -52,6 +52,9 @@ final class NoteController {
     /// Drawn as a plain cover right now: no title, no icon, no tasks.
     var isCovered: Bool { coveringPrivate && isPrivate }
 
+    /// The panel has keyboard focus, so its text stays readable with the pointer elsewhere.
+    var isWindowKey = false
+
     // Edge dock, driven by `NoteWindowManager` (which keeps its own record: the note row can lag).
     /// Docked to a display edge (shown as a tab, or peeking out of one).
     var isDocked = false
@@ -438,10 +441,6 @@ extension NoteController {
         let id = noteID
         let color = note.color
         Task { [db] in try? await db.updateNoteAppearance(id: id, color: color, material: material) }
-    }
-
-    func toggleMaterial() {
-        setMaterial(note.material == .solid ? .glass : .solid)
     }
 
     // MARK: - Behaviour flags

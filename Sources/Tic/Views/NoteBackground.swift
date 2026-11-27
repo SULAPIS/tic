@@ -1,20 +1,27 @@
 import SwiftUI
 import AppKit
 
-/// A note's background. `.solid` paints the paper fill; `.glass` shows the desktop through a
-/// frosted, appearance-adaptive material (the "widget"/Stickies glass look), faintly tinted with
-/// the theme colour. The material is `behindWindow`-blended so it samples whatever sits behind
-/// the note's window, and it adopts the Liquid Glass appearance automatically on macOS 26.
-struct NoteBackground: View {
+/// Draws the note's paper or frosted glass and fades the complete surface when transparency is idle.
+struct NoteBackground: ViewModifier {
     let color: NoteColor
     let material: NoteMaterial
+    var isActive = true
     /// The note's own corner rounding — only for a rolled-up bar, which has no system window frame to round it.
     var cornerRadius: CGFloat = 0
 
-    var body: some View {
+    func body(content: Content) -> some View {
+        let opacity = material == .transparent && !isActive ? 0.2 : 1
+        content
+            .background(fill)
+            .compositingGroup()
+            .opacity(opacity)
+            .animation(.easeInOut(duration: 0.15), value: opacity)
+    }
+
+    @ViewBuilder private var fill: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius)
         switch material {
-        case .solid:
+        case .solid, .transparent:
             shape.fill(color.fill)
         case .glass:
             ZStack {

@@ -44,7 +44,7 @@ struct ImageViewer: View {
             .padding([.horizontal, .bottom], 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(NoteBackground(color: note.color, material: note.material))
+        .modifier(NoteBackground(color: note.color, material: note.material))
         .ignoresSafeArea()
         .task { fullImage = await controller.fullImage(taskId: taskId) }
         .onChange(of: crop == nil) { _, removed in

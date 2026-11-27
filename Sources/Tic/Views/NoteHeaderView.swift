@@ -294,11 +294,8 @@ extension NoteHeaderView {
             Divider()
             colorSwatches
             iconRow
+            backgroundRow
             VStack(alignment: .leading, spacing: 10) {
-                optionSwitch("Glass", systemImage: "drop", isOn: Binding(
-                    get: { note.material == .glass },
-                    set: { _ in controller.toggleMaterial() }
-                ))
                 optionSwitch("Hide completed", systemImage: "eye.slash", isOn: Binding(
                     get: { note.hideCompleted },
                     set: { _ in controller.toggleHideCompleted() }
@@ -381,6 +378,24 @@ extension NoteHeaderView {
             if experimental { ExperimentalTag() }
             Spacer(minLength: 0)
             Toggle(title, isOn: isOn).labelsHidden()
+        }
+    }
+
+    private var backgroundRow: some View {
+        HStack(spacing: 12) {
+            optionLabel("Background", systemImage: "drop")
+            Spacer(minLength: 0)
+            Picker("Background", selection: Binding(
+                get: { note.material },
+                set: { controller.setMaterial($0) }
+            )) {
+                ForEach(NoteMaterial.allCases) { material in
+                    Text(material.displayName).tag(material)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .controlSize(.small)
         }
     }
 

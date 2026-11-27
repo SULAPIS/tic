@@ -27,7 +27,7 @@ extension MCPTools {
                  inputSchema: object([
                     "title": prop("string", "Note title (optional; auto-named if omitted)"),
                     "color": enumProp(NoteColor.allCases.map(\.rawValue), "Note colour"),
-                    "material": enumProp(["solid", "glass"], "Background style"),
+                    "material": enumProp(NoteMaterial.allCases.map(\.rawValue), "Background style"),
                     "tasks": taskArraySchema,
                     "float_on_top": prop("boolean", "Keep the note above other windows"),
                     "show_on_all_spaces": prop("boolean", "With float_on_top, also show the note on every desktop and over full-screen apps"),
@@ -43,7 +43,7 @@ extension MCPTools {
                     "note_id": prop("string", "The note's id"),
                     "title": prop("string", "New title"),
                     "color": enumProp(NoteColor.allCases.map(\.rawValue), "New colour"),
-                    "material": enumProp(["solid", "glass"], "New background style"),
+                    "material": enumProp(NoteMaterial.allCases.map(\.rawValue), "New background style"),
                     "float_on_top": prop("boolean", "Keep above other windows"),
                     "show_on_all_spaces": prop("boolean", "With float_on_top, also show on every desktop and over full-screen apps"),
                     "collapsed": prop("boolean", "Roll up to the title bar"),

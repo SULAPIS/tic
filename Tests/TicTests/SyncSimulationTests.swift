@@ -209,6 +209,8 @@ struct SyncSimulationTests {
         let world = SyncWorld(); defer { world.cleanUp() }
         let work = try world.mac("Work MacBook"), home = try world.mac("Home iMac")
         let list = try await work.newList("This week")
+        let material = try #require(NoteMaterial(rawValue: "transparent"))
+        try await work.db.updateNoteAppearance(id: list, color: .yellow, material: material)
         try await work.add("Send slides", to: list)
         let draft = try await work.add("Draft deck", to: list, level: 1)
         try await work.toggle(draft, in: list)
@@ -221,6 +223,7 @@ struct SyncSimulationTests {
 
         let note = try #require(try await home.db.note(id: list))
         #expect(note.title == "This week")
+        #expect(note.material == material)
         #expect(note.isOpen == false)
         let tasks = try await home.tasks(list)
         #expect(tasks.map(\.text) == ["Send slides", "Draft deck"])

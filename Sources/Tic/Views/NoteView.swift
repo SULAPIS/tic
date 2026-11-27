@@ -132,8 +132,9 @@ struct NoteView: View {
         .onGeometryChange(for: Bool.self) { $0.size.height <= NoteLayout.collapsedHeight + 0.5 } action: {
             atBarHeight = $0
         }
-        .background(NoteBackground(
+        .modifier(NoteBackground(
             color: note.color, material: note.material,
+            isActive: revealed || controller.isWindowKey || controller.isCovered,
             cornerRadius: note.isCollapsed && !controller.isDocked ? NoteLayout.collapsedHeight / 2 : 0
         ))
     }
