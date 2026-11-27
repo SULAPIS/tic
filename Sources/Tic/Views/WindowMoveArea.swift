@@ -28,6 +28,9 @@ struct WindowMoveArea: NSViewRepresentable {
         var onDoubleClick: () -> Void
         var contextMenu: (() -> NSMenu)?
 
+        // A drag needs the initial press even when the panel is inactive.
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
         override func menu(for event: NSEvent) -> NSMenu? { contextMenu?() ?? super.menu(for: event) }
 
         init(onClick: @escaping () -> Void, onDoubleClick: @escaping () -> Void) {

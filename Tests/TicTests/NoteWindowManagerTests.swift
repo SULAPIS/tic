@@ -161,6 +161,24 @@ struct NoteWindowManagerTests {
 @MainActor
 @Suite("NotePanel window behaviour")
 struct NotePanelBehaviorTests {
+    @Test("an inactive transparent note accepts the first press on its title")
+    func acceptsFirstMouse() throws {
+        _ = NSApplication.shared
+        let note = Note(title: "Groceries", material: .transparent)
+        let db = try AppDatabase.makeInMemory()
+        let controller = NoteController(note: note, database: db)
+        let panel = NotePanel(note: note, content: AnyView(NoteView(controller: controller)))
+        panel.orderFront(nil)
+        defer { panel.close() }
+
+        let content = try #require(panel.contentView)
+        content.layoutSubtreeIfNeeded()
+        let title = NSPoint(x: 30, y: content.bounds.maxY - NoteLayout.collapsedHeight / 2)
+        let handle = try #require(content.hitTest(title) as? WindowMoveArea.MoveView)
+        #expect(!panel.isKeyWindow)
+        #expect(handle.acceptsFirstMouse(for: nil))
+    }
+
     @Test("all Spaces applies only while pinned, and then it reaches full-screen apps' Spaces too")
     func allSpacesOnlyWhilePinned() {
         _ = NSApplication.shared
